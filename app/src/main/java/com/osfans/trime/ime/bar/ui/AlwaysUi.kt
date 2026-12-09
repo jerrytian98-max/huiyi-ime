@@ -27,7 +27,6 @@ import androidx.core.widget.TextViewCompat
 import com.osfans.trime.R
 import com.osfans.trime.data.theme.Theme
 import com.osfans.trime.data.theme.ThemeScope
-import com.osfans.trime.data.theme.model.ToolBar
 import splitties.dimensions.dp
 import splitties.views.dsl.constraintlayout.after
 import splitties.views.dsl.constraintlayout.before
@@ -47,6 +46,7 @@ class AlwaysUi(
     override val ctx: Context,
     private val scope: ThemeScope,
     private val onButtonClick: ((String) -> Unit)? = null,
+    private val onSettingsClick: (() -> Unit)? = null,
     private val onAiScreen: (() -> Unit)? = null,
     private val onAiLongScreenStart: ((Int, (String?) -> Unit) -> String?)? = null,
     private val onAiLongScreenFinish: ((String) -> Unit)? = null,
@@ -67,26 +67,6 @@ class AlwaysUi(
     var currentState = State.Toolbar
         private set
 
-    private fun toolButton(
-        buttonConfig: ToolBar.Button?,
-        @DrawableRes icon: Int = 0,
-    ): ToolButton = if (buttonConfig != null) {
-        ToolButton(ctx, buttonConfig, scope).apply {
-            setOnClickListener { onButtonClick?.invoke(buttonConfig.action) }
-            val longPressAction = buttonConfig.longPressAction
-            if (longPressAction.isNotEmpty()) {
-                setOnLongClickListener {
-                    onButtonClick?.invoke(longPressAction)
-                    true
-                }
-            }
-        }
-    } else {
-        ToolButton(ctx, icon, scope).apply {
-            setOnClickListener { onButtonClick?.invoke("") }
-        }
-    }
-
     val buttonsUi = ButtonsBarUi(ctx, scope, onButtonClick)
 
     val clipboardUi = ClipboardSuggestionUi(ctx, scope)
@@ -100,10 +80,19 @@ class AlwaysUi(
             buttonsUi.firstButton?.let { add(it, lParams(matchParent, matchParent)) }
         }
 
-    private val leftMostButton = toolButton(
-        theme.toolBar.primaryButton,
-        R.drawable.ic_baseline_settings_24,
-    ).apply { contentDescription = "键盘设置" }
+    private val leftMostButton = (
+        theme.toolBar.primaryButton?.let { ToolButton(ctx, it, scope) }
+            ?: ToolButton(ctx, R.drawable.ic_baseline_settings_24, scope)
+        ).apply {
+        contentDescription = "应用设置"
+        setOnClickListener { onSettingsClick?.invoke() }
+        theme.toolBar.primaryButton?.longPressAction?.takeIf { it.isNotEmpty() }?.let { action ->
+            setOnLongClickListener {
+                onButtonClick?.invoke(action)
+                true
+            }
+        }
+    }
 
     private class AiButton(context: Context, label: String, @DrawableRes icon: Int) : LinearLayout(context) {
         var onDetach: (() -> Unit)? = null

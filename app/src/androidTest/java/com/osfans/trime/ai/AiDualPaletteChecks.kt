@@ -70,11 +70,11 @@ internal object AiDualPaletteChecks {
                         val scope = ThemeScope(theme).apply { updateScheme(theme.presetColorSchemes.getValue("default")) }
                         var replyClicks = 0
                         var settingsClicks = 0
-                        val ui = AlwaysUi(viewContext, scope, onButtonClick = { settingsClicks++ }, onAiScreen = { replyClicks++ })
+                        val ui = AlwaysUi(viewContext, scope, onSettingsClick = { settingsClicks++ }, onAiScreen = { replyClicks++ })
                         val button = ui.root.children.filterIsInstance<LinearLayout>().single()
                         val settings = ui.root.children.filterIsInstance<ToolButton>().single()
                         check(button.contentDescription == ScreenCaptureGesture.BUTTON_DESCRIPTION)
-                        check(settings.contentDescription == "键盘设置")
+                        check(settings.contentDescription == "应用设置")
                         for (scheme in listOf("default", "dark")) {
                             scope.updateScheme(theme.presetColorSchemes.getValue(scheme))
                             ColorManager.setColorScheme(scheme)

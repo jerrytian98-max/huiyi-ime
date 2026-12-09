@@ -60,6 +60,8 @@ object AppUtils {
         }
     }
 
+    fun launchMainToSettings(context: Context) = launchMainToDest(context, NavigationRoute.Main)
+
     fun launchMainToSchemaList(context: Context) = launchMainToDest(context, NavigationRoute.SchemaList)
 
     fun launchMainToKeyboard(context: Context) = launchMainToDest(context, NavigationRoute.VirtualKeyboard)

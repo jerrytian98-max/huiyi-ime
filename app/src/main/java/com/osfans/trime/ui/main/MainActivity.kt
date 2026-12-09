@@ -162,7 +162,11 @@ class MainActivity : AppCompatActivity() {
             Intent.ACTION_RUN -> {
                 val route = intent.parcelable<NavigationRoute>(EXTRA_SETTINGS_ROUTE) ?: return
                 navController.popBackStack(NavigationRoute.Main, false)
-                navController.navigate(route)
+                if (route == NavigationRoute.Main) {
+                    testInputPanel?.takeIf { it.isVisible }?.dismiss()
+                } else {
+                    navController.navigate(route)
+                }
             }
         }
     }

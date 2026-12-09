@@ -144,6 +144,9 @@ class InputBarDelegate(override val di: DI) :
                     windowManager.attachWindow(SwitchOptionWindow(di))
                 }
             },
+            onSettingsClick = {
+                if (barStateMachine.currentState == QuickBarStateMachine.State.Always) AppUtils.launchMainToSettings(service)
+            },
             onAiScreen = { service.aiInputController.startScreenAnalysis() },
             onAiLongScreenStart = { top, status -> service.aiInputController.startLongScreenAnalysis(top, status) },
             onAiLongScreenFinish = { service.aiInputController.finishLongScreenAnalysis(it) },
