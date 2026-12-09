@@ -27,6 +27,8 @@ import com.osfans.trime.data.theme.ThemeManager
 import com.osfans.trime.data.theme.ThemePrefs
 import com.osfans.trime.data.theme.ThemeScope
 import com.osfans.trime.ime.bar.ui.AlwaysUi
+import com.osfans.trime.ime.bar.ui.ScreenCaptureGesture
+import com.osfans.trime.ime.bar.ui.ToolButton
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -66,11 +68,13 @@ internal object AiDualPaletteChecks {
                         val configuration = Configuration(context.resources.configuration).apply { this.fontScale = fontScale }
                         val viewContext = context.createConfigurationContext(configuration)
                         val scope = ThemeScope(theme).apply { updateScheme(theme.presetColorSchemes.getValue("default")) }
-                        val clicks = IntArray(2)
-                        val ui = AlwaysUi(viewContext, scope, onAiPolish = { clicks[0]++ }, onAiScreen = { clicks[1]++ })
-                        check(ui.root.children.none { it.contentDescription?.startsWith("语音") == true })
-                        val descriptions = listOf("AI 整理输入框文字或选中文字", "AI回复")
-                        val buttons = descriptions.map { description -> ui.root.children.single { it.contentDescription?.startsWith(description) == true } as LinearLayout }
+                        var replyClicks = 0
+                        var settingsClicks = 0
+                        val ui = AlwaysUi(viewContext, scope, onButtonClick = { settingsClicks++ }, onAiScreen = { replyClicks++ })
+                        val button = ui.root.children.filterIsInstance<LinearLayout>().single()
+                        val settings = ui.root.children.filterIsInstance<ToolButton>().single()
+                        check(button.contentDescription == ScreenCaptureGesture.BUTTON_DESCRIPTION)
+                        check(settings.contentDescription == "键盘设置")
                         for (scheme in listOf("default", "dark")) {
                             scope.updateScheme(theme.presetColorSchemes.getValue(scheme))
                             ColorManager.setColorScheme(scheme)
@@ -86,22 +90,17 @@ internal object AiDualPaletteChecks {
                                     val height = ((theme.style.candidateViewHeight + theme.style.commentHeight) * density).toInt()
                                     ui.root.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY))
                                     ui.root.layout(0, 0, width, height)
-                                    buttons.forEachIndexed { index, button ->
-                                        check(button.visibility == View.VISIBLE && button.alpha == 1f && button.width > 0)
-                                        check(button.left >= 0 && button.right <= width)
-                                        if (index > 0) check(button.left >= buttons[index - 1].right)
-                                        val icon = button.getChildAt(0) as ImageView
-                                        val label = button.getChildAt(1) as TextView
-                                        check(icon.imageTintList?.defaultColor == scope.colors.candidateTextColor)
-                                        check(label.currentTextColor == scope.colors.candidateTextColor)
-                                        check(icon.width > 0 && label.width > 0)
-                                        if (index == 1) {
-                                            check(label.text.toString() == "AI回复")
-                                            check(label.layout.getEllipsisCount(0) == 0) { "AI reply label is clipped" }
-                                        }
-                                        contrast(label.currentTextColor, scope.colors.candidateBackground)
-                                        button.performClick()
-                                    }
+                                    check(button.visibility == View.VISIBLE && button.width >= (120 * density).toInt())
+                                    check(kotlin.math.abs(button.left + button.right - width) <= 1) { "Reply button is off center" }
+                                    check(settings.left == 0 && settings.right <= button.left)
+                                    check(settings.children.filterIsInstance<ImageView>().single().drawable != null)
+                                    val icon = button.getChildAt(0) as ImageView
+                                    val label = button.getChildAt(1) as TextView
+                                    check(icon.imageTintList?.defaultColor == scope.colors.candidateTextColor)
+                                    check(label.text.toString() == "会意一下" && label.layout.getEllipsisCount(0) == 0)
+                                    contrast(label.currentTextColor, ColorUtils.blendARGB(scope.colors.candidateBackground, label.currentTextColor, 0.08f))
+                                    button.performClick()
+                                    settings.performClick()
                                     if (state == AlwaysUi.State.Toolbar && widthDp == 411) {
                                         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
                                         try {
@@ -111,11 +110,11 @@ internal object AiDualPaletteChecks {
                                             bitmap.recycle()
                                         }
                                     }
-                                    rows += "PASS: $scheme / font $fontScale / ${widthDp}dp / $state AI icons, labels and clicks"
+                                    rows += "PASS: $scheme / font $fontScale / ${widthDp}dp / $state centered reply and left settings buttons"
                                 }
                             }
                         }
-                        check(clicks.toList() == listOf(12, 12))
+                        check(replyClicks == 12 && settingsClicks == 12)
                     }
                     rows += "PASS: both palettes have readable AI buttons, disabled labels, editable text, hints and dialog reply rows"
                 } finally {

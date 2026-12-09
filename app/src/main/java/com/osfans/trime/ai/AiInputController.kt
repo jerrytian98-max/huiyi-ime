@@ -725,7 +725,7 @@ class AiInputController(private val service: TrimeInputMethodService) {
         session.job = service.lifecycleScope.launch {
             try {
                 check(AiConfigStore.load(service).isVisionReady) { "请先配置 AI回复服务" }
-                val original = target() ?: error("无法读取输入位置，请重新上拖AI回复")
+                val original = target() ?: error("无法读取输入位置，请重新上拖会意一下")
                 if (longCapture !== session || epoch != generation || !service.isInputViewShown) return@launch
                 captureTarget = original
                 captureRequestId = session.id

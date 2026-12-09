@@ -63,7 +63,7 @@ class AiAccessibilityCaptureService : AccessibilityService() {
                     val screenshot = withTimeout(8_000) { takeOneScreenshot() }
                     val region = try {
                         val size = screenshot.width to screenshot.height
-                        check(screenSize == null || screenSize == size) { "屏幕方向或尺寸已变化，请重新上拖AI回复" }
+                        check(screenSize == null || screenSize == size) { "屏幕方向或尺寸已变化，请重新上拖会意一下" }
                         screenSize = size
                         establishedRegion ?: captureRegion(expectedPackage, keyboardTop() ?: initialKeyboardTop, screenshot.width, screenshot.height)
                     } catch (error: Throwable) {
@@ -353,7 +353,7 @@ class AiAccessibilityCaptureService : AccessibilityService() {
         captureJob = scope.launch {
             try {
                 check(!getSystemService(KeyguardManager::class.java).isKeyguardLocked) { "请先解锁手机再使用AI回复" }
-                check(AiQuickCapture.isReady(this@AiAccessibilityCaptureService)) { "快捷截屏授权已关闭，请重新点击AI回复" }
+                check(AiQuickCapture.isReady(this@AiAccessibilityCaptureService)) { "快捷截屏授权已关闭，请重新点击会意一下" }
                 AiEvents.updateCapture(requestId, CaptureStatus.CAPTURING, "正在快捷截取当前屏幕")
                 val bitmap = withTimeout(8_000) { takeOneScreenshot() }
                 val jpeg = try {

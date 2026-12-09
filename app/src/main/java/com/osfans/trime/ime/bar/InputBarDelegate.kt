@@ -144,7 +144,6 @@ class InputBarDelegate(override val di: DI) :
                     windowManager.attachWindow(SwitchOptionWindow(di))
                 }
             },
-            onAiPolish = { service.aiInputController.polishSelection() },
             onAiScreen = { service.aiInputController.startScreenAnalysis() },
             onAiLongScreenStart = { top, status -> service.aiInputController.startLongScreenAnalysis(top, status) },
             onAiLongScreenFinish = { service.aiInputController.finishLongScreenAnalysis(it) },
@@ -153,7 +152,6 @@ class InputBarDelegate(override val di: DI) :
             onAiReplyIntentFinish = { service.aiInputController.finishHeldVoice(it) },
             onAiReplyIntentCancel = { service.aiInputController.cancelHeldVoice(it) },
             onAiReplyIntentCancelling = { id, cancelling -> service.aiInputController.updateReplyIntentCancellation(id, cancelling) },
-            onAiSettings = { service.aiInputController.openSettings() },
         ).apply {
             hideKeyboardButton.apply {
                 setOnClickListener { service.requestHideSelf(0) }

@@ -40,7 +40,7 @@ def look_button():
     time.sleep(2)
     # Some Android builds omit the IME surface from uiautomator's hierarchy.
     for node in nodes():
-        if node.get('content-desc') == 'AI回复': return node
+        if node.get('content-desc', '').startswith('会意一下'): return node
     assert '1080x2400' in shell('wm size').replace(' ', ''), 'Expected Pixel 6 test fixture'
     return E.Element('node', bounds='[550,1550][740,1630]')
 def picture(name):

@@ -59,7 +59,7 @@ object AiEvents {
 
     internal fun beginAnalysis(requestId: String, jpeg: ByteArray): CaptureAnalysis? {
         if (!isActive(requestId)) return null
-        require(jpeg.isNotEmpty() && jpeg.size <= 10 * 1024 * 1024) { "截屏为空或过大，请重新点击AI回复" }
+        require(jpeg.isNotEmpty() && jpeg.size <= 10 * 1024 * 1024) { "截屏为空或过大，请重新点击会意一下" }
         screenshot = jpeg
         updateCapture(requestId, CaptureStatus.ANALYZING, "正在理解聊天内容并生成回复")
         return CaptureAnalysis(captureState, jpeg, replyIntent = replyIntent)

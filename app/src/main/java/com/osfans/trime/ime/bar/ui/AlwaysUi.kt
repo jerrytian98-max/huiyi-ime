@@ -48,8 +48,6 @@ class AlwaysUi(
     private val scope: ThemeScope,
     private val onButtonClick: ((String) -> Unit)? = null,
     private val onAiScreen: (() -> Unit)? = null,
-    private val onAiSettings: (() -> Unit)? = null,
-    private val onAiPolish: (() -> Unit)? = null,
     private val onAiLongScreenStart: ((Int, (String?) -> Unit) -> String?)? = null,
     private val onAiLongScreenFinish: ((String) -> Unit)? = null,
     private val onAiLongScreenCancel: ((String) -> Unit)? = null,
@@ -104,8 +102,8 @@ class AlwaysUi(
 
     private val leftMostButton = toolButton(
         theme.toolBar.primaryButton,
-        R.drawable.ic_ai_grid,
-    )
+        R.drawable.ic_baseline_settings_24,
+    ).apply { contentDescription = "键盘设置" }
 
     private class AiButton(context: Context, label: String, @DrawableRes icon: Int) : LinearLayout(context) {
         var onDetach: (() -> Unit)? = null
@@ -121,7 +119,7 @@ class AlwaysUi(
         }
         val labelView = TextView(context).apply {
             text = label
-            textSize = 13f
+            textSize = 16f
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             includeFontPadding = false
             isSingleLine = true
@@ -137,21 +135,8 @@ class AlwaysUi(
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
             descendantFocusability = FOCUS_BLOCK_DESCENDANTS
             setPadding(context.dp(8), 0, context.dp(8), 0)
-            addView(iconView, LayoutParams(context.dp(18), context.dp(18)))
-            addView(labelView, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { marginStart = context.dp(4) })
-        }
-    }
-
-    private fun aiButton(label: String, @DrawableRes icon: Int, click: (() -> Unit)?): AiButton = AiButton(ctx, label, icon).apply {
-        contentDescription = when (label) {
-            "整理" -> "AI 整理输入框文字或选中文字"
-            else -> "AI回复"
-        }
-        styleAiButton(this)
-        setOnClickListener { click?.invoke() }
-        setOnLongClickListener {
-            onAiSettings?.invoke()
-            true
+            addView(iconView, LayoutParams(context.dp(20), context.dp(20)))
+            addView(labelView, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { marginStart = context.dp(6) })
         }
     }
 
@@ -161,14 +146,16 @@ class AlwaysUi(
         view.labelView.setTextColor(foreground)
         view.iconView.imageTintList = ColorStateList.valueOf(foreground)
         val shape = GradientDrawable().apply {
-            cornerRadius = ctx.dp(8).toFloat()
-            setColor(android.graphics.Color.TRANSPARENT)
+            cornerRadius = ctx.dp(18).toFloat()
+            setColor(ColorUtils.blendARGB(scope.colors.candidateBackground, foreground, 0.08f))
         }
         view.background = RippleDrawable(ColorStateList.valueOf(ColorUtils.setAlphaComponent(accent, 28)), InsetDrawable(shape, ctx.dp(2), ctx.dp(4), ctx.dp(2), ctx.dp(4)), null)
     }
 
-    private val screenButton = aiButton("AI回复", R.drawable.ic_ai_screen, onAiScreen).apply {
-        TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(labelView, 10, 13, 1, TypedValue.COMPLEX_UNIT_SP)
+    private val screenButton = AiButton(ctx, ScreenCaptureGesture.BUTTON_LABEL, R.drawable.ic_ai_screen).apply {
+        styleAiButton(this)
+        setOnClickListener { onAiScreen?.invoke() }
+        TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(labelView, 12, 16, 1, TypedValue.COMPLEX_UNIT_SP)
         val gesture = ScreenCaptureGesture(
             this,
             start = { top, status -> onAiLongScreenStart?.invoke(top, status) },
@@ -176,7 +163,7 @@ class AlwaysUi(
             cancel = { onAiLongScreenCancel?.invoke(it) },
             label = {
                 labelView.text = when {
-                    it == null -> "AI回复"
+                    it == null -> ScreenCaptureGesture.BUTTON_LABEL
                     it == "上拖" || it == "上下滑" || it == "松手" || it == "准备中" -> it
                     it == "松手取消" -> "取消"
                     it == "说回复要求" || it == "准备录音" || it.endsWith("秒·松手回复") -> "说要求"
@@ -185,7 +172,7 @@ class AlwaysUi(
                     it.endsWith("屏·松手生成") -> it.substringBefore("·")
                     else -> "停止"
                 }
-                contentDescription = if (it == null) "AI回复，短按截屏，上滑截长图，下滑说回复要求，松手截图回复" else "AI回复：$it"
+                contentDescription = if (it == null) ScreenCaptureGesture.BUTTON_DESCRIPTION else "${ScreenCaptureGesture.BUTTON_LABEL}：$it"
             },
             voiceStart = { status -> onAiReplyIntentStart?.invoke(status) },
             voiceFinish = { onAiReplyIntentFinish?.invoke(it) },
@@ -195,7 +182,6 @@ class AlwaysUi(
         setOnTouchListener(gesture)
         onDetach = gesture::onDetach
     }
-    private val polishButton = aiButton("整理", R.drawable.ic_ai_polish, onAiPolish)
 
     private val animator =
         ViewAnimator(ctx).apply {
@@ -217,15 +203,9 @@ class AlwaysUi(
         )
         add(
             screenButton,
-            lParams(ctx.dp(80), matchParent) {
-                after(polishButton)
-                centerVertically()
-            },
-        )
-        add(
-            polishButton,
-            lParams(ctx.dp(80), matchParent) {
-                after(leftMostButton)
+            lParams(ctx.dp(132), matchParent) {
+                startOfParent()
+                endOfParent()
                 centerVertically()
             },
         )
@@ -241,7 +221,6 @@ class AlwaysUi(
             lParams(matchConstraints, matchParent) {
                 after(screenButton)
                 before(rightMostButton)
-                endOfParent()
                 centerVertically()
             },
         )
@@ -273,7 +252,6 @@ class AlwaysUi(
     fun refreshColors() {
         leftMostButton.refreshColors()
         styleAiButton(screenButton)
-        styleAiButton(polishButton)
         hideKeyboardButton.refreshColors()
         buttonsUi.refreshColors()
         clipboardUi.refreshColors()

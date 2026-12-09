@@ -84,7 +84,7 @@ internal object ReplyIntentUiChecks {
         fun touch(action: Int, dx: Float = 0f) {
             if (action == MotionEvent.ACTION_DOWN) {
                 main {
-                    val button = descendants(checkNotNull(input)).first { it.contentDescription?.startsWith("AI回复") == true }
+                    val button = descendants(checkNotNull(input)).first { it.contentDescription?.startsWith("会意一下") == true }
                     val xy = IntArray(2)
                     button.getLocationOnScreen(xy)
                     x = xy[0] + button.width / 2f

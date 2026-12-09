@@ -92,7 +92,7 @@ internal object LongCaptureChecks {
         var x = 0f
         var y = 0f
         var down = 0L
-        fun button(): View = descendants(input!!).first { it.contentDescription?.startsWith("AI回复") == true }
+        fun button(): View = descendants(input!!).first { it.contentDescription?.startsWith("会意一下") == true }
         fun touch(action: Int, drag: Boolean = false) {
             if (action == MotionEvent.ACTION_DOWN) {
                 main {

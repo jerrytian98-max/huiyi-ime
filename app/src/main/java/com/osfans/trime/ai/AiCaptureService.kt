@@ -75,7 +75,7 @@ class AiCaptureService : Service() {
             return START_NOT_STICKY
         }
         try {
-            check(AiEvents.captureState.requestId == requestId && AiEvents.isCaptureInProgress) { "截屏请求已结束，请重新点击AI回复" }
+            check(AiEvents.captureState.requestId == requestId && AiEvents.isCaptureInProgress) { "截屏请求已结束，请重新点击会意一下" }
             AiEvents.updateCapture(requestId, CaptureStatus.CAPTURING, "正在截取屏幕")
             val manager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
             projection = manager.getMediaProjection(resultCode, resultData)
@@ -252,7 +252,7 @@ class AiCaptureService : Service() {
     }
 
     override fun onDestroy() {
-        if (!completed) AiEvents.failCapture(requestId, "AI回复服务已结束，请重新点击AI回复")
+        if (!completed) AiEvents.failCapture(requestId, "AI回复服务已结束，请重新点击会意一下")
         handler.removeCallbacksAndMessages(null)
         releaseCapture()
         scope.cancel()

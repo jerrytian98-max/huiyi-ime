@@ -33,7 +33,7 @@ internal class ScreenCaptureGesture(
     private val hint = Runnable { if (view.isPressed && !dragged) label("上下滑") }
 
     init {
-        view.contentDescription = "AI回复，点按截屏，上滑截长图，下滑说回复要求，松手截图回复"
+        view.contentDescription = BUTTON_DESCRIPTION
         view.setOnLongClickListener {
             Toast.makeText(view.context, "短按截屏；上滑截长图；下滑说说你想怎么回，松手截图回复，左滑取消", Toast.LENGTH_LONG).show()
             true
@@ -178,5 +178,10 @@ internal class ScreenCaptureGesture(
             finish(it)
         }
         reset()
+    }
+
+    companion object {
+        const val BUTTON_LABEL = "会意一下"
+        const val BUTTON_DESCRIPTION = "$BUTTON_LABEL，短按截屏，上滑截长图，下滑说回复要求，松手截图回复"
     }
 }

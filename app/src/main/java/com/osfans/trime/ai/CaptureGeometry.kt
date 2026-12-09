@@ -11,7 +11,7 @@ internal object CaptureGeometry {
     }
 
     fun plan(width: Int, height: Int, keyboardTop: Int, statusTop: Int, window: Bounds?, editor: Bounds?, composerReserve: Int): Bounds {
-        check(width > 0 && height > 0 && keyboardTop > 0) { "键盘位置尚未就绪，请重新上拖AI回复" }
+        check(width > 0 && height > 0 && keyboardTop > 0) { "键盘位置尚未就绪，请重新上拖会意一下" }
         val screen = Bounds(0, statusTop.coerceIn(0, height / 5), width, minOf(height, keyboardTop))
         val visible = if (window?.valid == true) screen.intersect(window) else screen
         check(visible.valid) { "聊天窗口不在键盘上方，请回到聊天页面后重试" }

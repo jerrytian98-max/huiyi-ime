@@ -16,7 +16,7 @@ internal object AiReplyChooser {
         .create()
 
     fun render(dialog: AlertDialog, state: CaptureState) {
-        val rows = state.suggestions.ifEmpty { listOf(state.message.ifBlank { "请重新点击AI回复" }) }
+        val rows = state.suggestions.ifEmpty { listOf(state.message.ifBlank { "请重新点击会意一下" }) }
         dialog.listView.adapter = ArrayAdapter(dialog.context, android.R.layout.simple_list_item_1, rows)
         dialog.listView.isEnabled = state.suggestions.isNotEmpty()
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).apply {

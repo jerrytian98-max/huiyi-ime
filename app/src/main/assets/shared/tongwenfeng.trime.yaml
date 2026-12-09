@@ -444,7 +444,7 @@ tool_bar:
       horizontal_inset: 4    # 水平方向内缩量
     # 前景内容设置
     foreground:
-      style: "ic@dots_horizontal"         # 内置质感设计图标样式（以ic@开头）
+      style: "ic@cog"         # 内置质感设计图标样式（以ic@开头）
       normal: candidate_text_color  # 正常状态前景色 (本地图片不允许着色)
       # highlight:        # 高亮状态前景色
       padding: 10            # 前景内容与背景边界的内边距
