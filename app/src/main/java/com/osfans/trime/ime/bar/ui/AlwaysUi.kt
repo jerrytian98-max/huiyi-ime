@@ -152,7 +152,7 @@ class AlwaysUi(
         view.background = RippleDrawable(ColorStateList.valueOf(ColorUtils.setAlphaComponent(accent, 28)), InsetDrawable(shape, ctx.dp(2), ctx.dp(4), ctx.dp(2), ctx.dp(4)), null)
     }
 
-    private val screenButton = AiButton(ctx, ScreenCaptureGesture.BUTTON_LABEL, R.drawable.ic_ai_screen).apply {
+    private val screenButton = AiButton(ctx, ScreenCaptureGesture.BUTTON_LABEL, R.drawable.ic_huiyi_reply).apply {
         styleAiButton(this)
         setOnClickListener { onAiScreen?.invoke() }
         TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(labelView, 12, 16, 1, TypedValue.COMPLEX_UNIT_SP)

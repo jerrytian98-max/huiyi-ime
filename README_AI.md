@@ -4,9 +4,9 @@
 
 **听懂话，看懂意。** 英文名称为 Huiyi Keyboard。0.1.7 起统一使用会意品牌，命名范围及覆盖安装说明见 [BRANDING.md](BRANDING.md)。
 
-基于 [Trime / 同文输入法](https://github.com/osfans/trime) 与 Rime。当前公开版本 0.1.45-ai，支持中英文键盘、语音转写和截图回复。工具栏中央是「会意一下」，左侧齿轮打开键盘菜单。长按空格进入语音输入。
+基于 [Trime / 同文输入法](https://github.com/osfans/trime) 与 Rime。当前公开版本 0.1.46-ai，支持中英文键盘、语音转写和截图回复。工具栏中央是「会意一下」，左侧齿轮打开键盘菜单。长按空格进入语音输入。
 
-**下载：**[最新版 Android arm64 APK](https://github.com/jerrytian98-max/huiyi-ime/releases/latest/download/huiyi-android-v0.1.45-arm64-debug.apk) · [所有版本](https://github.com/jerrytian98-max/huiyi-ime/releases)
+**下载：**[最新版 Android arm64 APK](https://github.com/jerrytian98-max/huiyi-ime/releases/latest/download/huiyi-android-v0.1.46-arm64-debug.apk) · [所有版本](https://github.com/jerrytian98-max/huiyi-ime/releases)
 
 ## AI回复方式
 
