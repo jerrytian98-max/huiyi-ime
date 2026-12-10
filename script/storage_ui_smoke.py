@@ -59,37 +59,39 @@ def start():
     shell('am start -n ' + pkg + '/com.osfans.trime.ui.main.MainActivity')
     time.sleep(2)
 
-result = {'version': '0.1.6-ai', 'ai_api_called': False}
+result = {'ai_api_called': False}
 try:
     original_enabled = shell('settings get secure enabled_input_methods').strip()
     original_selected = shell('settings get secure default_input_method').strip()
     original_locales = shell('cmd locale get-app-locales ' + pkg)
     shell('cmd locale set-app-locales ' + pkg + ' --locales zh-CN')
-    shell('pm grant ' + pkg + ' android.permission.POST_NOTIFICATIONS')
     shell('ime set com.android.inputmethod.latin/.LatinIME')
     shell('ime disable ' + ime)
     shell('am force-stop ' + pkg)
     original_prefs = read_prefs()
     fresh = ET.fromstring(ET.tostring(original_prefs))
     for n in list(fresh):
-        if n.get('name') in ('profile_data_storage_mode', 'profile_external_rime_tree_uri'):
+        if n.get('name') in ('profile_data_storage_mode', 'profile_external_rime_tree_uri', 'setup_acknowledged'):
             fresh.remove(n)
     write_prefs(fresh)
     start()
-    find('启用输入法')
-    find('第 1 步')
+    find('启用会意输入法')
+    find('第 1 步，共 2 步')
     assert get_pref('profile_data_storage_mode') == 'APP_STORAGE'
     assert get_pref('profile_external_rime_tree_uri') is None
     assert not any(n.get('class') == 'android.widget.RadioButton' for n in nodes())
     shot('storage-setup-enable.png')
-    tap(find('下一步'))
-    find('选择输入法')
-    find('第 2 步')
+    shell('am force-stop ' + pkg)
+    shell('ime enable ' + ime)
+    start()
+    find('切换到会意输入法')
+    find('第 2 步，共 2 步')
     shot('storage-setup-select.png')
     result['new_install'] = 'PASS: app storage automatically selected; no folder URI or storage selector; two numbered IME steps'
     print('PASS default and two-step onboarding', flush=True)
 
     shell('am force-stop ' + pkg)
+    shell('ime disable ' + ime)
     legacy = read_prefs()
     for n in list(legacy):
         if n.get('name') in ('profile_data_storage_mode', 'profile_external_rime_tree_uri'):
@@ -102,15 +104,15 @@ try:
     shell('mkdir -p ' + marker.rsplit('/', 1)[0])
     assert 'Permission denied' not in shell('echo preserved-local-config > ' + marker)
     start()
-    find('启用输入法')
+    find('启用会意输入法')
     assert get_pref('profile_data_storage_mode') == 'APP_STORAGE'
     assert get_pref('profile_external_rime_tree_uri') == uri
     assert shell('cat ' + marker).strip() == 'preserved-local-config'
     result['upgrade'] = 'PASS: legacy external mode becomes APP_STORAGE; local config and legacy folder reference preserved; no grant needed'
     print('PASS legacy storage migration preserves local data', flush=True)
-    tap(find('跳过'))
-    tap(find('好的，谢谢'))
-    find('配置')
+    tap(find('稍后设置'))
+    find('设置会意输入法')
+    shell('input swipe 540 2000 540 740 450')
     tap(find('配置'))
     find('使用应用专属存储空间')
     shot('storage-settings.png')

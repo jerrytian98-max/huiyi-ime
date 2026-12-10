@@ -130,15 +130,24 @@ class AlwaysUi(
     }
 
     private fun styleAiButton(view: AiButton) {
-        val accent = scope.colors.hilitedTextColor
-        val foreground = scope.colors.candidateTextColor
-        view.labelView.setTextColor(foreground)
-        view.iconView.imageTintList = ColorStateList.valueOf(foreground)
-        val shape = GradientDrawable().apply {
-            cornerRadius = ctx.dp(18).toFloat()
-            setColor(ColorUtils.blendARGB(scope.colors.candidateBackground, foreground, 0.08f))
+        val colors = scope.colors
+        val foreground = colors.keyTextColor
+        val fill = runCatching { colors.keyBackColor }.getOrElse {
+            ColorUtils.blendARGB(colors.candidateBackground, foreground, 0.08f)
         }
-        view.background = RippleDrawable(ColorStateList.valueOf(ColorUtils.setAlphaComponent(accent, 28)), InsetDrawable(shape, ctx.dp(2), ctx.dp(4), ctx.dp(2), ctx.dp(4)), null)
+        val surface = ColorUtils.compositeColors(fill, ColorUtils.setAlphaComponent(colors.candidateBackground, 255))
+        val accent = colors.hilitedTextColor.takeIf { ColorUtils.calculateContrast(it, surface) >= 3.0 } ?: foreground
+        view.labelView.setTextColor(foreground)
+        view.iconView.imageTintList = ColorStateList.valueOf(accent)
+        val keycap = GradientDrawable().apply {
+            cornerRadius = ctx.dp(8).toFloat()
+            setColor(fill)
+        }
+        view.background = RippleDrawable(
+            ColorStateList.valueOf(ColorUtils.setAlphaComponent(foreground, 28)),
+            InsetDrawable(keycap, ctx.dp(2), ctx.dp(4), ctx.dp(2), ctx.dp(4)),
+            null,
+        )
     }
 
     private val screenButton = AiButton(ctx, ScreenCaptureGesture.BUTTON_LABEL, R.drawable.ic_huiyi_reply).apply {

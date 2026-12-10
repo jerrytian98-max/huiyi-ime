@@ -100,9 +100,19 @@ internal object CaptureDialogPositionChecks {
             }
             for ((index, longReplies) in listOf(false, true, false).withIndex()) {
                 val scheme = if (index == 2) "dark" else "default"
+                if (index != 1) {
+                    main { dismiss.invoke(controller, true) }
+                    waitFor {
+                        WindowInspector.getGlobalWindowViews().none { window ->
+                            (window.layoutParams as? WindowManager.LayoutParams)?.type == WindowManager.LayoutParams.TYPE_APPLICATION_ATTACHED_DIALOG &&
+                                descendants(window).filterIsInstance<TextView>().any { it.text.toString() == "AI回复" }
+                        }
+                    }
+                    main { ColorManager.setColorScheme(scheme) }
+                    test.waitForIdleSync()
+                    waitFor { inputView() != null }
+                }
                 main {
-                    ColorManager.setColorScheme(scheme)
-                    if (index != 1) dismiss.invoke(controller, true)
                     val analysis = if (index == 1) {
                         checkNotNull(AiEvents.beginRegeneration(AiEvents.captureState))
                     } else {

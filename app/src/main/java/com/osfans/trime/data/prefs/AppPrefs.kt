@@ -89,6 +89,7 @@ class AppPrefs(
         }
 
         val pid = int(PID, 0)
+        val setupAcknowledged = bool("setup_acknowledged", false)
     }
 
     class General(

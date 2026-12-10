@@ -9,6 +9,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.Menu
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.activity.addCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -24,11 +25,10 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.forEach
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.fragment.NavHostFragment
-import com.hjq.permissions.Permission
-import com.hjq.permissions.XXPermissions
 import com.osfans.trime.BuildConfig
 import com.osfans.trime.R
 import com.osfans.trime.core.data.UserDataManager
@@ -41,6 +41,10 @@ import com.osfans.trime.util.item
 import com.osfans.trime.util.parcelable
 import com.osfans.trime.util.startActivity
 import com.osfans.trime.worker.BackgroundSyncWork
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import splitties.views.topPadding
 
 class MainActivity : AppCompatActivity() {
@@ -50,6 +54,8 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var navController: NavController
     private var testInputPanel: TestInputPanel? = null
+    private var tryInputOnFocus = false
+    private var practicePreparation: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val uiMode =
@@ -144,7 +150,6 @@ class MainActivity : AppCompatActivity() {
 
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         processIntent(intent)
-        checkNotificationPermission()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -155,6 +160,11 @@ class MainActivity : AppCompatActivity() {
     private fun processIntent(intent: Intent?) {
         val action = intent?.action ?: return
         when (action) {
+            ACTION_TRY_INPUT -> {
+                navController.popBackStack(NavigationRoute.Main, false)
+                prepareSetupTestInput()
+            }
+
             Intent.ACTION_MAIN -> if (SetupActivity.shouldShowUp()) {
                 startActivity<SetupActivity>()
             }
@@ -228,6 +238,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStop() {
         super.onStop()
+        practicePreparation?.cancel()
+        tryInputOnFocus = false
         testInputPanel?.dismiss()
     }
 
@@ -236,26 +248,57 @@ class MainActivity : AppCompatActivity() {
         super.onDestroy()
     }
 
-    private fun checkNotificationPermission() {
-        if (XXPermissions.isGranted(this, Permission.POST_NOTIFICATIONS)) {
-            return
-        } else {
-            AlertDialog
-                .Builder(this)
-                .setIconAttribute(android.R.attr.alertDialogIcon)
-                .setTitle(R.string.notification_permission_title)
-                .setMessage(R.string.notification_permission_message)
-                .setPositiveButton(R.string.grant_permission) { _, _ ->
-                    XXPermissions
-                        .with(this)
-                        .permission(Permission.POST_NOTIFICATIONS)
-                        .request(null)
-                }.setNegativeButton(android.R.string.cancel, null)
-                .show()
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) openSetupTestInput()
+    }
+
+    private fun prepareSetupTestInput() {
+        practicePreparation?.cancel()
+        practicePreparation = lifecycleScope.launch {
+            val waiting = AlertDialog.Builder(this@MainActivity)
+                .setTitle(R.string.setup__preparing_dictionary)
+                .setMessage(R.string.setup__preparing_hint)
+                .setNegativeButton(android.R.string.cancel) { _, _ -> practicePreparation?.cancel() }
+                .setOnCancelListener { practicePreparation?.cancel() }
+                .create()
+            val showWaiting = launch {
+                delay(300)
+                waiting.show()
+            }
+            val ready = try {
+                withTimeoutOrNull(180_000) {
+                    viewModel.rime.runOnReady {
+                        // Native maintenance can outlast the Kotlin startup event.
+                        var schema = selectedSchemaId()
+                        while (schema.isEmpty() || schema == ".default") {
+                            delay(250)
+                            schema = selectedSchemaId()
+                        }
+                    }
+                    true
+                } ?: false
+            } finally {
+                showWaiting.cancel()
+                waiting.dismiss()
+            }
+            if (ready) {
+                tryInputOnFocus = true
+                if (hasWindowFocus()) openSetupTestInput()
+            } else {
+                Toast.makeText(this@MainActivity, R.string.setup__practice_timeout, Toast.LENGTH_LONG).show()
+            }
         }
     }
 
+    private fun openSetupTestInput() {
+        if (!tryInputOnFocus) return
+        tryInputOnFocus = false
+        testInputPanel?.show(window)
+    }
+
     companion object {
+        const val ACTION_TRY_INPUT = "${BuildConfig.APPLICATION_ID}.TRY_INPUT"
         const val EXTRA_SETTINGS_ROUTE = "${BuildConfig.APPLICATION_ID}.EXTRA_SETTINGS_ROUTE"
     }
 }

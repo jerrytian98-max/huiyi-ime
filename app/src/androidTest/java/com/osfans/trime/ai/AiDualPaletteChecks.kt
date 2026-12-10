@@ -96,15 +96,19 @@ internal object AiDualPaletteChecks {
                                     check(settings.children.filterIsInstance<ImageView>().single().drawable != null)
                                     val icon = button.getChildAt(0) as ImageView
                                     val label = button.getChildAt(1) as TextView
-                                    check(icon.imageTintList?.defaultColor == scope.colors.candidateTextColor)
+                                    check(icon.imageTintList?.defaultColor == scope.colors.hilitedTextColor)
+                                    check(ColorUtils.calculateContrast(scope.colors.hilitedTextColor, scope.colors.keyBackColor) >= 3.0)
                                     check(label.text.toString() == "会意一下" && label.layout.getEllipsisCount(0) == 0)
-                                    contrast(label.currentTextColor, ColorUtils.blendARGB(scope.colors.candidateBackground, label.currentTextColor, 0.08f))
+                                    contrast(label.currentTextColor, scope.colors.keyBackColor)
                                     button.performClick()
                                     settings.performClick()
                                     if (state == AlwaysUi.State.Toolbar && widthDp == 411) {
                                         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
                                         try {
                                             ui.root.draw(Canvas(bitmap))
+                                            val insideKeycap = button.left + (8 * density).toInt()
+                                            check(bitmap.getPixel(insideKeycap, height / 2) == scope.colors.keyBackColor)
+                                            check(bitmap.getPixel(button.left, height / 2) == scope.colors.candidateBackground)
                                             File(context.filesDir, "dual-toolbar-$scheme-$fontScale.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
                                         } finally {
                                             bitmap.recycle()

@@ -11,16 +11,24 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
+import androidx.preference.Preference
 import androidx.preference.PreferenceGroup
 import com.osfans.trime.R
 import com.osfans.trime.ai.AiSettingsActivity
 import com.osfans.trime.ui.common.PaddingPreferenceFragment
+import com.osfans.trime.ui.setup.SetupActivity
 import com.osfans.trime.util.addCategory
 import com.osfans.trime.util.addPreference
 import com.osfans.trime.util.navigateWithAnim
 
 class MainFragment : PaddingPreferenceFragment() {
     private val viewModel: MainViewModel by activityViewModels()
+    private lateinit var setupPreference: Preference
+
+    override fun onResume() {
+        super.onResume()
+        setupPreference.isVisible = SetupActivity.needsKeyboardSetup()
+    }
 
     override fun onStart() {
         super.onStart()
@@ -48,6 +56,17 @@ class MainFragment : PaddingPreferenceFragment() {
         rootKey: String?,
     ) {
         preferenceScreen = preferenceManager.createPreferenceScreen(requireContext()).apply {
+            setupPreference = Preference(context).apply {
+                setTitle(R.string.setup__resume)
+                setSummary(R.string.setup__resume_hint)
+                setIcon(R.drawable.ic_baseline_keyboard_24)
+                isVisible = SetupActivity.needsKeyboardSetup()
+                setOnPreferenceClickListener {
+                    startActivity(Intent(requireContext(), SetupActivity::class.java))
+                    true
+                }
+            }
+            addPreference(setupPreference)
             addCategory(R.string.settings_group_input) {
                 isIconSpaceReserved = false
                 addDestinationPreference(

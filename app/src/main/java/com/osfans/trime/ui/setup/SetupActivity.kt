@@ -5,162 +5,78 @@
 
 package com.osfans.trime.ui.setup
 
-import android.app.PendingIntent
-import android.content.Intent
 import android.os.Bundle
-import android.widget.Button
 import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AlertDialog
-import androidx.core.app.NotificationCompat
-import androidx.core.os.bundleOf
+import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.isGone
-import androidx.fragment.app.Fragment
-import androidx.fragment.app.FragmentActivity
-import androidx.viewpager2.adapter.FragmentStateAdapter
-import androidx.viewpager2.widget.ViewPager2
-import com.osfans.trime.R
+import com.osfans.trime.data.prefs.AppPrefs
 import com.osfans.trime.databinding.ActivitySetupBinding
 import com.osfans.trime.ui.main.MainActivity
-import com.osfans.trime.ui.setup.SetupPage.Companion.firstUndonePage
-import com.osfans.trime.ui.setup.SetupPage.Companion.isLastPage
-import com.osfans.trime.util.appContext
-import com.osfans.trime.util.createNotificationChannel
+import com.osfans.trime.util.InputMethodUtils
 import com.osfans.trime.util.startActivity
-import splitties.systemservices.notificationManager
 
-class SetupActivity : FragmentActivity() {
-    private lateinit var viewPager: ViewPager2
-
-    private lateinit var skipButton: Button
-    private lateinit var prevButton: Button
-    private lateinit var nextButton: Button
-
-    private fun completeSetup() {
-        startActivity<MainActivity>()
-        finish()
-    }
-
-    companion object {
-        private var shown = false
-        private const val CHANNEL_ID = "setup"
-        private const val NOTIFY_ID = 87463
-
-        fun shouldShowUp() = !shown && SetupPage.hasUndonePage()
-    }
+class SetupActivity : AppCompatActivity() {
+    private lateinit var binding: ActivitySetupBinding
+    private var displayedPage: SetupPage? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val binding = ActivitySetupBinding.inflate(layoutInflater)
-        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, windowInsets ->
-            val sysBars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
-            binding.root.setPadding(
-                sysBars.left,
-                sysBars.top,
-                sysBars.right,
-                sysBars.bottom,
-            )
-            windowInsets
+        binding = ActivitySetupBinding.inflate(layoutInflater)
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
+            val safeArea = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            view.setPadding(safeArea.left, safeArea.top, safeArea.right, safeArea.bottom)
+            insets
         }
         setContentView(binding.root)
-        skipButton = binding.skipButton.apply {
-            text = getString(R.string.setup__skip)
-            setOnClickListener {
-                AlertDialog
-                    .Builder(this@SetupActivity)
-                    .setMessage(R.string.setup__skip_hint)
-                    .setPositiveButton(R.string.setup__skip_hint_yes) { _, _ ->
-                        completeSetup()
-                    }.setNegativeButton(R.string.setup__skip_hint_no, null)
-                    .show()
+        binding.actionButton.setOnClickListener {
+            val currentPage = SetupPage.current()
+            if (currentPage != displayedPage) {
+                updatePage()
+                return@setOnClickListener
+            }
+            when (currentPage) {
+                SetupPage.Enable -> InputMethodUtils.showImeEnablerActivity(this)
+                SetupPage.Select -> InputMethodUtils.showImePicker()
+                SetupPage.Ready -> openSettings(tryInput = true)
             }
         }
-        prevButton =
-            binding.prevButton.apply {
-                text = getString(R.string.setup__prev)
-                setOnClickListener { viewPager.currentItem -= 1 }
-            }
-        nextButton =
-            binding.nextButton.apply {
-                setOnClickListener {
-                    if (viewPager.currentItem != SetupPage.entries.size - 1) {
-                        viewPager.currentItem += 1
-                    } else {
-                        completeSetup()
-                    }
-                }
-            }
-        viewPager = binding.viewpager
-        viewPager.adapter = Adapter()
-        viewPager.registerOnPageChangeCallback(
-            object : ViewPager2.OnPageChangeCallback() {
-                override fun onPageSelected(position: Int) = updateButtons()
-            },
-        )
-        // Skip to undone page
-        firstUndonePage()?.let { viewPager.currentItem = it.ordinal }
-        updateButtons()
-        shown = true
-        createNotificationChannel(
-            CHANNEL_ID,
-            appContext.getString(R.string.setup_channel),
-        )
+        binding.secondaryButton.setOnClickListener { openSettings(tryInput = false) }
     }
 
-    fun updateButtons() {
-        val allDone = !SetupPage.hasUndonePage()
-        val isFirstPage = viewPager.currentItem == 0
-        val isLastPage = viewPager.currentItem.isLastPage()
-
-        prevButton.isGone = isFirstPage
-        skipButton.isGone = allDone
-        nextButton.text = getString(if (isLastPage) R.string.done else R.string.setup__next)
-        nextButton.isGone = isLastPage && !allDone
+    override fun onResume() {
+        super.onResume()
+        updatePage()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (!hasFocus) return
-        for (fragment in supportFragmentManager.fragments) {
-            if (fragment.isVisible) (fragment as? SetupFragment)?.sync()
-        }
-        updateButtons()
+        if (hasFocus) updatePage()
     }
 
-    override fun onPause() {
-        if (SetupPage.hasUndonePage()) {
-            NotificationCompat
-                .Builder(this, CHANNEL_ID)
-                .setSmallIcon(R.drawable.ic_trime_status)
-                .setContentTitle(getText(R.string.trime_app_name))
-                .setContentText(getText(R.string.setup__notify_hint))
-                .setPriority(NotificationCompat.PRIORITY_HIGH)
-                .setContentIntent(
-                    PendingIntent.getActivity(
-                        this,
-                        0,
-                        Intent(this, javaClass),
-                        PendingIntent.FLAG_IMMUTABLE,
-                    ),
-                ).setAutoCancel(true)
-                .build()
-                .let { notificationManager.notify(NOTIFY_ID, it) }
-        }
-        super.onPause()
+    private fun updatePage() {
+        val page = SetupPage.current()
+        if (page == displayedPage) return
+        displayedPage = page
+        binding.stepText.setText(page.progress)
+        binding.titleText.setText(page.title)
+        binding.hintText.setText(page.hint)
+        binding.actionButton.setText(page.action)
+        binding.secondaryButton.setText(page.secondaryAction)
     }
 
-    override fun onResume() {
-        notificationManager.cancel(NOTIFY_ID)
-        super.onResume()
+    private fun openSettings(tryInput: Boolean) {
+        AppPrefs.defaultInstance().internal.setupAcknowledged.setValue(true)
+        startActivity<MainActivity> {
+            if (tryInput) action = MainActivity.ACTION_TRY_INPUT
+        }
+        finish()
     }
 
-    private inner class Adapter : FragmentStateAdapter(this) {
-        override fun getItemCount(): Int = SetupPage.entries.size
+    companion object {
+        fun needsKeyboardSetup() = SetupPage.current() != SetupPage.Ready
 
-        override fun createFragment(position: Int): Fragment = SetupFragment().apply {
-            arguments = bundleOf("page" to SetupPage.entries[position])
-        }
+        fun shouldShowUp() = !AppPrefs.defaultInstance().internal.setupAcknowledged.getValue() && needsKeyboardSetup()
     }
 }

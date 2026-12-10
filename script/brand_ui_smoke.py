@@ -1,4 +1,4 @@
-"""Verify Huiyi product names in actual Android UI without calling any AI API."""
+"""Check the first-run Huiyi journey on the disposable AOSP API 35 emulator."""
 from pathlib import Path
 from adb_shell.adb_device import AdbDeviceTcp
 import json
@@ -24,14 +24,17 @@ def nodes():
         return []
     return list(ET.fromstring(shell('cat /data/local/tmp/huiyi-window.xml')).iter('node'))
 
-def find(text=None, desc=None):
-    deadline = time.monotonic() + 60
+def find(text=None, resource_id=None, package=pkg, timeout=30):
+    deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         for n in nodes():
-            if n.get('package') == pkg and ((text is not None and n.get('text') == text) or (desc is not None and n.get('content-desc') in desc)):
+            if (package is None or n.get('package') == package) and (
+                (text is not None and n.get('text') == text)
+                or (resource_id is not None and n.get('resource-id') == resource_id)
+            ):
                 return n
         time.sleep(.4)
-    raise AssertionError('Missing UI element: ' + ascii(text or desc))
+    raise AssertionError('Missing UI element: ' + ascii(text or resource_id))
 
 def tap(n):
     x1, y1, x2, y2 = map(int, re.findall(r'\d+', n.get('bounds')))
@@ -46,57 +49,94 @@ def start(locale):
     shell('am force-stop ' + pkg)
     shell('am start -W -n ' + pkg + '/com.osfans.trime.ui.main.MainActivity')
 
-result = {'version': '0.1.7-ai', 'ai_api_called': False}
+result = {'ai_api_called': False}
 original_enabled = shell('settings get secure enabled_input_methods').strip()
 original_selected = shell('settings get secure default_input_method').strip()
 original_locales = shell('cmd locale get-app-locales ' + pkg)
 try:
     shell('ime set com.android.inputmethod.latin/.LatinIME')
     shell('ime disable ' + ime)
-    shell('pm grant ' + pkg + ' android.permission.POST_NOTIFICATIONS')
+    start('en-US')
+    find('Enable the keyboard')
+    picture('huiyi-setup-english.png')
+    start('zh-TW')
+    find('啟用會意輸入法')
+    result['locales'] = 'PASS: English and Traditional Chinese first-run labels'
+
     start('zh-CN')
-    find('在语言和输入设置中启用会意输入法')
+    find('启用会意输入法')
     picture('huiyi-setup-enable.png')
-    tap(find('下一步'))
-    find('选择会意输入法作为默认输入法')
+    shell('input swipe 925 1110 180 1110 450')
+    find('第 1 步，共 2 步')
+    assert not any(n.get('text') == '下一步' for n in nodes())
+
+    # Cancelling the system settings visit keeps the user at the pending step.
+    tap(find('打开系统设置'))
+    find('Huiyi Keyboard (Internal Test)', package='com.android.settings')
+    shell('input keyevent KEYCODE_BACK')
+    find('启用会意输入法')
+    tap(find('稍后设置'))
+    find('设置会意输入法')
+    start('zh-CN')
+    tap(find('设置会意输入法'))
+    find('启用会意输入法')
+    result['skip'] = 'PASS: defer setup, reopen settings, and resume from the settings home'
+
+    tap(find('打开系统设置'))
+    label = find('Huiyi Keyboard (Internal Test)', package='com.android.settings')
+    _, top, _, bottom = map(int, re.findall(r'\d+', label.get('bounds')))
+    # Use the switch rather than the row, which opens the keyboard's settings.
+    switches = [n for n in nodes() if n.get('class') == 'android.widget.Switch']
+    toggle = next(n for n in switches if top < int(re.findall(r'\d+', n.get('bounds'))[1]) < bottom)
+    picture('huiyi-system-input-methods.png')
+    tap(toggle)
+    tap(find('OK', package='com.android.settings'))
+    find('Huiyi Keyboard (Internal Test)', package='com.android.settings')
+    assert ime in shell('settings get secure enabled_input_methods')
+    shell('input keyevent KEYCODE_BACK')
+    find('切换到会意输入法')
     picture('huiyi-setup-select.png')
-    print('PASS simplified Chinese onboarding branding', flush=True)
-    tap(find('跳过'))
-    tap(find('好的，谢谢'))
+
+    tap(find('打开输入法列表'))
+    find('Huiyi Keyboard (Internal Test)', package=None)
+    shell('input keyevent KEYCODE_BACK')
+    find('切换到会意输入法')
+    tap(find('打开输入法列表'))
+    tap(find('Huiyi Keyboard (Internal Test)', package=None))
+    find('设置完成')
+    picture('huiyi-setup-ready.png')
+    assert shell('settings get secure default_input_method').strip() == ime
+    result['system_ime_ui'] = 'PASS: system enable and picker, cancellation and automatic progression'
+    print('PASS actual Android settings and input-method picker', flush=True)
+
+    tap(find('试打一下'))
+    practice_screen = nodes()
+    if any(n.get('text') == '正在准备拼音词库' for n in practice_screen):
+        picture('huiyi-setup-preparing.png')
+        result['dictionary_wait'] = 'PASS: preparation message displayed while Pinyin was unavailable'
+    find('输入文本', timeout=180)
+    assert 'mInputShown=true' in shell('dumpsys input_method')
+    picture('huiyi-setup-try-input.png')
+    # The keyboard draws its keys itself. Tap the default layout on the 1080×2400 AVD.
+    shell('input tap 750 2020; input tap 805 1720; input tap 640 1880; input tap 116 1880; input tap 910 1720; input tap 540 2170')
+    find('你好')
+    shell('input tap 86 2170; input tap 640 1880; input tap 805 1720')
+    find('你好hi')
+    picture('huiyi-setup-try-typed.png')
+    result['practice'] = 'PASS: one tap opened the practice field; Huiyi typed 你好 and hi'
+    print('PASS first typing in Chinese and English', flush=True)
+    shell('input keyevent KEYCODE_BACK')
+    if any(n.get('text') == '测试输入' for n in nodes()):
+        shell('input keyevent KEYCODE_BACK')
     find('会意输入法（内测）')
     find('听懂话，看懂意')
-    time.sleep(8)  # Let the initial deployment heads-up notification leave the toolbar.
-    shell('cmd statusbar collapse')
+    assert not any(n.get('text') in ('没有通知权限', '设置会意输入法') for n in nodes())
     picture('huiyi-main.png')
     tap(find('AI 设置'))
     find('会意 AI 设置')
     assert 'AiSettingsActivity' in shell('dumpsys activity activities')
-    result['simplified_ui'] = 'PASS: both setup steps, main title and slogan, AI settings menu and page'
+    result['simplified_ui'] = 'PASS: setup, settings home, and AI settings entry'
     print('PASS main title, slogan and AI settings', flush=True)
-    start('en-US')
-    find('Enable Huiyi Keyboard in Language and input settings')
-    picture('huiyi-setup-english.png')
-    result['english_ui'] = 'PASS: Huiyi Keyboard in English onboarding'
-    print('PASS English branding', flush=True)
-    start('zh-TW')
-    find('在語言和輸入設定中啟用會意輸入法')
-    result['traditional_ui'] = 'PASS: localized Huiyi name in Traditional Chinese onboarding'
-    print('PASS Traditional Chinese branding', flush=True)
-    start('zh-CN')
-    tap(find('启用输入法'))
-    # System settings resolves service labels using the system locale (English on this AVD).
-    deadline = time.monotonic() + 45
-    while time.monotonic() < deadline:
-        current = nodes()
-        labels = [n.get('text', '') for n in current]
-        if any(v in labels for v in ('Huiyi Keyboard (Internal Test)', '会意输入法（内测）', '會意輸入法（內測）')):
-            break
-        time.sleep(.5)
-    else:
-        raise AssertionError('System input-method settings did not display the Huiyi name')
-    picture('huiyi-system-input-methods.png')
-    result['system_ime_ui'] = 'PASS: installed input method uses Huiyi brand in Android settings'
-    print('PASS Android input-method label', flush=True)
 finally:
     shell('am force-stop ' + pkg)
     shell('settings put secure enabled_input_methods ' + shlex.quote(original_enabled))
