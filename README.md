@@ -5,6 +5,10 @@
 
 **看懂屏幕内容，帮你组织语言并直接回复。** 会意输入法是一款面向 Android 的中英文输入法，基于 [Trime](https://github.com/osfans/trime) 和 [Rime](https://rime.im)，加入雾凇拼音、语音转写和聊天截图回复等功能。
 
+## 演示视频
+
+[观看或下载会意输入法 AI 回复演示视频](https://github.com/jerrytian98-max/huiyi-ime/releases/download/v0.1.50/huiyi-ai-reply-demo.mp4)
+
 ## 下载
 
 **最新 Android APK：**[会意输入法 v0.1.50（arm64，适用于大多数安卓手机）](https://github.com/jerrytian98-max/huiyi-ime/releases/latest/download/huiyi-android-v0.1.50-arm64-debug.apk)
