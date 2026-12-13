@@ -7,7 +7,7 @@
 
 ## 演示视频
 
-[观看或下载会意输入法 AI 回复演示视频](https://github.com/jerrytian98-max/huiyi-ime/releases/download/v0.1.50/huiyi-ai-reply-demo.mp4)
+https://github.com/user-attachments/assets/fc7016b2-3290-434c-824e-d292b897e75d
 
 ## 下载
 
