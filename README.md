@@ -47,7 +47,10 @@ https://github.com/user-attachments/assets/fc7016b2-3290-434c-824e-d292b897e75d
 - `app/src/main/java/com/osfans/trime/ai/`：AI 请求、语音、截图、回复选择和光标回填。
 - `app/src/main/assets/shared/`：Rime 方案、雾凇拼音词库和主题配置。
 - `app/src/main/java/com/osfans/trime/ui/main/settings/`：输入法设置页面。
+- `doc/`：隐私说明、作者名单和键盘开发资料。
 - `script/`：Android 构建、APK 发布和界面回归辅助脚本。
+
+了解应用处理数据的方式，请阅读[隐私说明](doc/PRIVACY.md)。
 
 ### 构建 Android APK
 

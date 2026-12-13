@@ -67,7 +67,7 @@ reuse:
 	# remove binary file
 	find . -type f -name "*.license" -delete
 	# checkout ignore file
-	git checkout gradlew gradlew.bat gradle/* CHANGELOG.md
+	git checkout gradlew gradlew.bat gradle/*
 
 # generate changlog
 cliff:
