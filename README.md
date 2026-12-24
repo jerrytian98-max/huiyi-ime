@@ -3,16 +3,16 @@
 
 ![会意输入法 · Huiyi Keyboard ｜ 轻点回复、上滑截长图、下滑说想法](doc/showcase/gestures.svg)
 
-<h1 align="center">说一句你想怎么回，AI 看懂聊天，帮你写好</h1>
+<h1 align="center">AI 看懂聊天，帮你写回复</h1>
 
 <p align="center">
-  <strong><a href="https://github.com/jerrytian98-max/huiyi-ime/releases/latest">下载最新 Android APK</a></strong> ·
+  <strong><a href="https://github.com/jerrytian98-max/huiyi-ime/releases/latest">下载 Android APK</a></strong> ·
   <a href="#第一次使用">首次配置</a> ·
   <a href="doc/PRIVACY.md">隐私说明</a> ·
   <a href="README.en.md">English</a>
 </p>
 
-**会意输入法**是一款基于 [Trime](https://github.com/osfans/trime) 和 [Rime](https://rime.im) 的开源安卓中英文输入法。你主动截图后，AI 结合聊天内容和你的要求，把草稿填回当前输入框。**你可以继续改，发送由你决定。**
+**会意输入法**是一款基于 [Trime](https://github.com/osfans/trime) 和 [Rime](https://rime.im) 的开源安卓中英文输入法。说一句你想怎么回，AI 就能结合聊天截图，把草稿填回输入框。**你可以继续改，发送由你决定。**
 
 > **对方**　明天下午三点能开个会吗？开会前把提纲发我一份吧。<br>
 > **你按住「会意一下」下滑，说**　改到周五，提纲今晚给，别太客气。<br>

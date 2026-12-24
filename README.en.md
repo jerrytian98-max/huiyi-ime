@@ -3,16 +3,16 @@
 
 ![Huiyi Keyboard · Tap to draft, swipe up for more context, swipe down to speak](doc/showcase/gestures-en.svg)
 
-<h1 align="center">Say what you mean. Get a draft right in the chat.</h1>
+<h1 align="center">AI drafts for your chats</h1>
 
 <p align="center">
-  <strong><a href="https://github.com/jerrytian98-max/huiyi-ime/releases/latest">Download the Android APK</a></strong> ·
+  <strong><a href="https://github.com/jerrytian98-max/huiyi-ime/releases/latest">Download APK</a></strong> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#privacy">Privacy</a> ·
   <a href="README.md">简体中文</a>
 </p>
 
-**Huiyi (会意输入法)** is an open-source Chinese and English keyboard for Android, built on [Trime](https://github.com/osfans/trime) and [Rime](https://rime.im). Trigger a screenshot and the keyboard uses your chosen vision model to draft a reply at the cursor. **You can edit it. Only you press Send.**
+**Huiyi (会意输入法)** is an open-source Chinese and English keyboard for Android, built on [Trime](https://github.com/osfans/trime) and [Rime](https://rime.im). Say how you want to reply. Huiyi uses a screenshot and your instructions to draft a message at the cursor. **You can edit it. Only you press Send.**
 
 > **Incoming**　Can we meet at three tomorrow? Could you send the outline before then?<br>
 > **You swipe down and say**　Move it to Friday. I'll send the outline tonight. Keep it casual.<br>
