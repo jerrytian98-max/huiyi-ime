@@ -1,77 +1,115 @@
 <!-- SPDX-FileCopyrightText: 2015 - 2026 Rime community and Huiyi contributors -->
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 
-# 会意输入法
+![会意输入法 · Huiyi Keyboard ｜ 轻点回复、上滑截长图、下滑说想法](doc/showcase/gestures.svg)
 
-**看懂屏幕内容，帮你组织语言并直接回复。** 会意输入法是一款面向 Android 的中英文输入法，基于 [Trime](https://github.com/osfans/trime) 和 [Rime](https://rime.im)，加入雾凇拼音、语音转写和聊天截图回复等功能。
+<h1 align="center">说一句你想怎么回，AI 看懂聊天，帮你写好</h1>
 
-## 演示视频
+<p align="center">
+  <strong><a href="https://github.com/jerrytian98-max/huiyi-ime/releases/latest">下载最新 Android APK</a></strong> ·
+  <a href="#第一次使用">首次配置</a> ·
+  <a href="doc/PRIVACY.md">隐私说明</a> ·
+  <a href="README.en.md">English</a>
+</p>
+
+**会意输入法**是一款基于 [Trime](https://github.com/osfans/trime) 和 [Rime](https://rime.im) 的开源安卓中英文输入法。你主动截图后，AI 结合聊天内容和你的要求，把草稿填回当前输入框。**你可以继续改，发送由你决定。**
+
+> **对方**　明天下午三点能开个会吗？开会前把提纲发我一份吧。<br>
+> **你按住「会意一下」下滑，说**　改到周五，提纲今晚给，别太客气。<br>
+> **输入框里的草稿**　明天下午我没空，改到周五行吗？提纲今晚发你。
+
+普通打字在本机完成。截图回复需要自备视觉模型 API Key，下滑说要求还需云端语音服务。上面是示例对话。
+
+## 看它怎么回
 
 https://github.com/user-attachments/assets/fc7016b2-3290-434c-824e-d292b897e75d
 
-## 下载
+默认直接填入第一条草稿。想自己挑一句，打开 **AI 设置 → 提供多个回复选项**。点「再次生成」会沿用本次截图和要求，退出后再次触发会重新截图。
 
-**最新 Android APK：**[会意输入法 v0.1.50（arm64，适用于大多数安卓手机）](https://github.com/jerrytian98-max/huiyi-ime/releases/latest/download/huiyi-android-v0.1.50-arm64-debug.apk)
+<p align="center">
+  <img src="doc/showcase/chat.png" width="31%" alt="第一步，在聊天输入框中调出键盘，点击会意一下">
+  <img src="doc/showcase/choices.png" width="31%" alt="第二步，从三条 AI 回复中选择一条，或再次生成">
+  <img src="doc/showcase/draft.png" width="31%" alt="第三步，草稿已填回原输入框，等待编辑或发送">
+</p>
 
-也可前往[全部版本与更新记录](https://github.com/jerrytian98-max/huiyi-ime/releases)查看 APK、发布日期和校验值。此为 Android 调试签名版本；卸载重装或更换签名版本时，系统可能要求先卸载旧版本，应用内设置也可能随卸载清除。Android 8.0 及以上可安装。桌面端和 iOS 版本目前尚未提供。
+<sub>三张图依次展示唤起键盘、挑选回复和填入草稿。截图来自 Android 模拟器，使用虚构聊天和本地模拟回复。</sub>
 
-## 能做什么
+## 一个按键，三种用法
 
-**会意一下手势：短按截屏，上滑截长图，下滑说要求。** 按住「会意一下」向下滑动，看到录音动画后说出这次想怎么回复；松手后自动转写要求、截图理解聊天并生成回复。录音时向左滑进入取消区域，松手放弃；移回可继续说。默认直接填写第一条，开启「提供多个回复选项」后显示三条。本次要求仅绑定这轮截图，再次生成保留，下次普通截图清空。
+| 在「会意一下」上操作 | 适合什么时候用 | 需要什么 |
+| --- | --- | --- |
+| **轻点** | 看当前屏幕上的对话，拟一条回复 | 视觉模型、截屏授权 |
+| **按住上滑** | 前面还有几屏聊天，尝试边滚动边截取，松手后拼接并生成 | 视觉模型、Android 11+、快捷截屏 |
+| **按住下滑** | 想改时间、拒绝邀请，或指定语气。说完松手，键盘转写要求后截图 | 视觉模型、截屏授权、云端语音、麦克风 |
 
-- **中英文输入：**内置雾凇拼音简体方案，提供全键盘和九宫格布局；可切换浅色、深色主题，并支持常用符号及剪贴板输入。
-- **按住空格说话：**长按空格开始录音，松开后转写并把文字放到当前输入光标。云端转写需要在 AI 设置里配置服务；录音期间键盘显示音频律动反馈。
-- **看聊天截图并拟回复：**点击「会意一下」截取当前屏幕，由视觉模型理解可见聊天上下文并生成建议。也可以按住按钮向上拖动以尝试连续滚动截图，松手后生成回复。默认直接填入第一条建议；开启「提供多个回复选项」后可从三条建议中选择。输入法不会替你点击发送。
-- **快捷截图：**Android 支持时，可在系统授权无障碍服务后免去每次截图确认；授权由用户在系统页面明确开启，可随时关闭。某些应用会遮挡或禁止截图，系统限制无法绕过。
-- **记住回复输入位置：**截图前保存输入框和光标状态；返回时尽可能将生成的文字写入原位置。如果目标应用或系统不允许恢复焦点，会提供复制或手动插入的后备方式。
-- **整理回复风格：**可在 AI 设置里自定义系统提示词，让聊天建议更符合自己的语气。
+只想把说的话打出来？**长按空格说话，松开转写**，不需要截图。日常输入内置雾凇拼音，支持全键盘、九宫格、英文、剪贴板和深浅配色。
 
-## 安装与开始使用
+## 第一次使用
 
-1. 从上面的链接下载 `arm64` APK 并安装。大多数近年的 Android 手机选择此包；`x86_64` 主要用于模拟器。
-2. 打开「会意输入法」，按引导在系统设置中启用它，并将其切换为当前键盘。首次启动会在应用专属存储中部署方案和词库。
-3. 在输入法设置里选择全键盘或九宫格；需要更换 AI 服务时，进入「AI 设置」填写服务地址、模型名称和自己的 API Key，然后保存。
-4. 在「AI 设置」中填写自己的模型和语音服务凭证。回到任意可输入文字的应用，长按空格键使用语音输入，点击键盘中间的「会意一下」生成截图回复，点击左侧齿轮直接打开应用设置首页。语音输入需授予麦克风权限，截图回复需要网络和支持图片输入的视觉模型。
-5. 若使用免重复确认的快捷截图，在「AI 设置」查看说明并前往 Android 系统设置，手动开启会意的无障碍服务。系统首次截图授权仍需按 Android 提示完成。
+1. **安装键盘。** 在[最新版本](https://github.com/jerrytian98-max/huiyi-ime/releases/latest)的 **Assets** 中选择以 `arm64-debug.apk` 结尾的文件。当前提供 Android 8.0+ 的 arm64 调试签名包。[直接下载 v0.1.50 APK](https://github.com/jerrytian98-max/huiyi-ime/releases/download/v0.1.50/huiyi-android-v0.1.50-arm64-debug.apk)。
+2. **启用并选中会意输入法。** 打开应用，按引导完成系统设置。首次部署词库需要一点时间。只用中英文输入，到这里就可以了。
+3. **配置截图回复。** 点键盘左上角齿轮，进入 **AI 设置 → 文字与图片模型**。填入服务商提供的完整 HTTPS 地址、支持图片输入的模型名和自己的 Key，然后点「保存设置」。
+4. **试一次。** 打开一段不含隐私的测试对话，点进输入框，轻点「会意一下」，按系统提示授权截图。检查草稿后再发送。
 
-### AI 服务配置
+<details>
+<summary><strong>模型怎么填？只用截图回复也要配置语音吗？</strong></summary>
 
-应用使用 OpenAI 兼容的 Chat Completions 接口。截图回复需要支持图片输入的视觉模型，可在 AI 设置填入服务商的**完整 HTTPS 接口地址**、模型名和 API Key。语音可配置腾讯云识别或兼容的音频转写接口。不同服务商的接口格式、模型能力、费用和数据保留策略不同，请在使用前确认。
+只试截图回复时，可在「语音输入 → 识别方式」选「系统语音服务」，无需填写云端语音凭证。长按空格和下滑说要求需要另外配置云端语音。
 
-公开 APK 不含预置服务凭证。应用保存设置后会使用 Android Keystore 加密保存在本机。请求会把提交的文字、录音或屏幕图像发送到所选服务商；快捷截图只在用户主动触发后采集屏幕。
+| 设置项 | 填写内容 |
+| --- | --- |
+| 服务地址（HTTPS） | 兼容 OpenAI Chat Completions 的完整地址，例如 `https://api.example.com/v1/chat/completions`。示例域名请替换，不能只填主机名。 |
+| AI 回复模型（需支持图片） | 服务商提供的视觉模型 ID，确认该接口支持图片输入。纯文本模型无法读图。 |
+| 文字整理模型 | 同一服务支持的文本模型 ID |
+| 文字与 AI 回复 API Key | 自己的密钥。v0.1.50 公开包不附带服务凭证。 |
+| AI 回复系统提示词 | 可选，例如「先说结论，像平时聊天一样，别替我承诺时间。」 |
 
-## 项目结构与开发
+要用语音手势，在「识别方式」选择腾讯云语音识别，填写 AppID、SecretId、SecretKey 和识别模型，或选择兼容接口云端转写，填写转写地址、模型和密钥。语音 Key 留空时会沿用文字 Key，请确认两个接口都可信。
 
-本项目优先开发 Android 端。桌面端和 iOS 尚未实现。代码主要位于：
+</details>
 
-- `app/src/main/java/com/osfans/trime/ai/`：AI 请求、语音、截图、回复选择和光标回填。
-- `app/src/main/assets/shared/`：Rime 方案、雾凇拼音词库和主题配置。
-- `app/src/main/java/com/osfans/trime/ui/main/settings/`：输入法设置页面。
-- `doc/`：隐私说明、作者名单和键盘开发资料。
-- `script/`：Android 构建、APK 发布和界面回归辅助脚本。
+<details>
+<summary><strong>为什么每次都要授权？长截图或回填失败怎么办？</strong></summary>
 
-了解应用处理数据的方式，请阅读[隐私说明](doc/PRIVACY.md)。
+- 普通截图按 Android 提示授权。Android 11 及以上可在「AI 设置 → 截屏与权限」开启「快捷截屏」，再到系统无障碍设置手动授权。随时可以关闭。
+- 有些系统会限制侧载应用的无障碍权限，部分聊天页面不支持滚动截图。可以先轻点试单屏截图。受保护的页面可能黑屏或无法截图。
+- 键盘会尝试恢复之前的光标。如果应用切换了输入框或焦点丢失，请回到原输入框，按提示复制或手动插入。
+- 当前仅提供 Android 版。安装前可在发布页核对 SHA-256。签名不兼容时可能需要卸载旧版，请先备份词库和设置。
 
-### 构建 Android APK
+</details>
 
-开发环境需要 JDK 17、Android SDK/NDK、Python 3 和 Git 子模块。克隆仓库并初始化子模块：
+## 哪些内容会发出去？
+
+截图由你主动触发。**整个可见屏幕都可能出现在图片里**，包括通知和头像。截图、回复要求和自定义提示词会发给你选择的模型服务商。云端转写会上传录音，服务商可能收费或保留数据。密钥通过 Android Keystore 加密保存在本机。详见[隐私说明](doc/PRIVACY.md)。
+
+## 兼容性与参与
+
+| 环境 | 已验证的范围 |
+| --- | --- |
+| Android 15 模拟器 · v0.1.50 | 使用模拟服务验证单屏和滚动截图、三条候选、再次生成、光标回填和深浅配色 |
+| 三星 One UI 及其他品牌真机 | 仍需更多实测，尤其是截屏授权、页面滚动和焦点恢复 |
+
+接下来优先关注首次配置、不同机型的长截图和回填体验。欢迎[反馈兼容性](https://github.com/jerrytian98-max/huiyi-ime/issues/new/choose)，附上机型、系统与应用版本、操作步骤和结果。**请勿上传真实聊天、录音、密钥或未脱敏的日志。**
+
+如果会意帮你少了一次复制粘贴，欢迎点个 **Star**，也欢迎[参与开发](.github/CONTRIBUTING.md)。
+
+<details>
+<summary><strong>从源码构建与代码导览</strong></summary>
+
+准备 JDK 17、Android SDK/NDK、Python 3 和 Git。以下为 Windows PowerShell 命令。
 
 ```powershell
-git clone https://github.com/jerrytian98-max/huiyi-ime.git
+git clone --recurse-submodules https://github.com/jerrytian98-max/huiyi-ime.git
 cd huiyi-ime
-git submodule update --init --recursive
-```
-
-在 Windows 配置 `JAVA_HOME`、`ANDROID_HOME` 后构建调试包：
-
-```powershell
 ./gradlew.bat :app:assembleDebug -PpublicRelease=true
 ```
 
-也可以运行 `script/Build-Android.ps1 -PublicRelease` 构建不含预置凭证的版本；普通中英文输入仍可使用，AI 功能需由安装者自行配置服务。正式发布请使用自己的签名密钥，并妥善保存。
+配置好 `JAVA_HOME`、`ANDROID_HOME` 后，也可运行 `./script/Build-Android.ps1 -PublicRelease`。公开构建不嵌入服务凭证。自行发行时请使用并妥善保管自己的签名密钥。
 
-## 许可证与致谢
+从[手势与请求流程](app/src/main/java/com/osfans/trime/ai/AiInputController.kt)、[滚动截图](app/src/main/java/com/osfans/trime/ai/AiAccessibilityCaptureService.kt)、[回复回填](app/src/main/java/com/osfans/trime/ai/AiCaptureInsertion.kt)、[方案和词库](app/src/main/assets/shared/)或[设置界面](app/src/main/java/com/osfans/trime/ui/main/settings/)开始阅读。
 
-本项目基于 GPL-3.0-or-later 的 Trime，并包含雾凇拼音及其他采用各自许可的资源，因此项目整体保留 **GPL-3.0-or-later**，不能将整个衍生项目重新标成 MIT。各组件许可见仓库中的 `LICENSE` 文件和 `app/src/main/assets/shared/licenses/`。使用、修改或再分发时请遵守对应组件的许可证及署名要求。
+</details>
 
-感谢 [Trime](https://github.com/osfans/trime)、[Rime](https://rime.im)、[雾凇拼音](https://github.com/iDvel/rime-ice)、OpenCC 及相关开源社区。
+## 许可与致谢
+
+本项目遵循 [GPL-3.0-or-later](LICENSE)。感谢 [Trime](https://github.com/osfans/trime)、[Rime](https://rime.im)、[雾凇拼音](https://github.com/iDvel/rime-ice)、[OpenCC](https://github.com/BYVoid/OpenCC) 和[贡献者](doc/AUTHORS)。第三方组件与资源保留[各自许可](app/src/main/assets/shared/licenses/)。

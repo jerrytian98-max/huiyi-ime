@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="246" viewBox="0 0 1200 246" role="img" aria-labelledby="title desc">
+  <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+  <title id="title">Huiyi Keyboard</title>
+  <desc id="desc">Tap for a reply. Swipe up for more context. Swipe down to give voice instructions.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="0.65">
+      <stop stop-color="#0a2525"/><stop offset="1" stop-color="#0f433c"/>
+    </linearGradient>
+    <linearGradient id="mint" x2="0.75" y2="1">
+      <stop stop-color="#abf9db"/><stop offset="1" stop-color="#53e2b0"/>
+    </linearGradient>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="6" cy="6" r="1.2" fill="#c1ffe9" opacity=".13"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="246" rx="30" fill="url(#bg)"/>
+  <rect width="1200" height="246" rx="30" fill="url(#dots)"/>
+  <g transform="translate(53 66)">
+    <path d="M30 0H88Q118 0 118 30V64Q118 94 88 94H57L26 115Q20 119 20 111V93Q0 89 0 64V30Q0 0 30 0Z" fill="url(#mint)"/>
+    <path d="M57 15Q61 42 89 47Q61 51 57 79Q52 51 25 47Q52 42 57 15" fill="#103d34"/>
+    <path d="M88 9Q90 19 100 21Q90 23 88 33Q86 23 76 21Q86 19 88 9" fill="#103d34"/>
+  </g>
+  <g font-family="Inter, Segoe UI, Helvetica, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+    <text x="205" y="129" font-size="44" font-weight="700" fill="#f7fffb">Huiyi Keyboard</text>
+    <text x="209" y="173" font-size="20" font-weight="600" letter-spacing="3" fill="#91eac6">ANDROID  /  RIME</text>
+    <path d="M586 56V190" stroke="#b9eddc" opacity=".24" stroke-width="2"/>
+    <g fill="none" stroke="#92f6cf" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+      <g transform="translate(696 98)">
+        <path d="M-42-15V-26Q-42-37-31-37H-18M18-37H31Q42-37 42-26V-15M42 15V26Q42 37 31 37H18M-18 37H-31Q-42 37-42 26V15"/>
+        <circle r="18" stroke-opacity=".55"/><circle r="8" fill="#92f6cf"/>
+      </g>
+      <g transform="translate(889 98)">
+        <rect x="-34" y="-38" width="45" height="76" rx="9"/>
+        <path d="M-21-21H-2M-21-8H-8M-21 6H-2M-21 20H-8" stroke-width="4"/>
+        <path d="M34 28V-28M21-15L34-28L47-15"/>
+      </g>
+      <g transform="translate(1080 98)">
+        <rect x="-30" y="-37" width="30" height="50" rx="15"/>
+        <path d="M-42-3V-1A27 27 0 0 0 12-1V-3M-15 27V39M-28 39H-2M38-28V26M25 13L38 26L51 13"/>
+      </g>
+    </g>
+    <g fill="#effff9" font-weight="600" font-size="25" text-anchor="middle">
+      <text x="696" y="193">Tap</text>
+      <text x="889" y="193">Swipe up</text>
+      <text x="1080" y="193">Swipe down</text>
+    </g>
+  </g>
+</svg>
